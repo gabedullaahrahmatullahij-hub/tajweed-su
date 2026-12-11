@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Словарь теологических терминов</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#174b3d;--green-deep:#10382f;--green-soft:#e6f0eb;--gold:#c9a227;--gold-light:#f2e8c5;--cream:#f8f6f0;--paper:#fffefa;--ink:#252a27;--muted:#758078;--line:#e7e7df;--shadow:0 12px 34px rgba(24,56,44,.07);font-family:Inter,Arial,sans-serif;color:var(--ink);background:var(--cream)}
+    *{box-sizing:border-box}body{margin:0;font-size:14px;line-height:1.6;background:var(--cream)}.container{max-width:900px;margin:0 auto;padding:40px 20px}.header{text-align:center;margin-bottom:30px}.header h1{color:var(--green-deep);font-size:32px;margin:10px 0}.header p{color:var(--muted);max-width:600px;margin:0 auto}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+    .flashcard-area{perspective:1000px;margin:30px auto 20px;display:flex;justify-content:center}.flashcard{width:100%;max-width:600px;min-height:350px;position:relative;transform-style:preserve-3d;transition:transform .6s;cursor:pointer}.flashcard.flipped{transform:rotateY(180deg)}.flash-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;background:var(--paper);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;border:1px solid var(--line)}.flash-back{transform:rotateY(180deg);background:var(--green-deep);color:white;border:0}.flash-face .arabic{font:52px Amiri,serif;color:var(--green);direction:rtl;margin-bottom:15px}.flash-back .arabic{color:#e0c455}.flash-face h2{font-size:24px;margin:0 0 15px;color:var(--green-deep)}.flash-back h2{color:#fff9e9}.flash-face p{font-size:16px;line-height:1.8;margin:0}.flash-back p{color:#d6e0d9}.flash-hint{position:absolute;bottom:20px;font-size:11px;color:var(--muted);opacity:.7}.flash-back .flash-hint{color:#a8c0b4}
+    .controls{display:flex;justify-content:center;align-items:center;gap:15px;margin-top:20px}.btn{border:0;border-radius:10px;padding:12px 20px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:.2s;text-decoration:none;cursor:pointer}.btn-primary{background:var(--gold);color:#253324}.btn-outline{background:transparent;color:var(--green);border:1px solid var(--line)}.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}.counter{font-size:14px;color:var(--muted);min-width:80px;text-align:center}
+    .quiz-section{margin-top:50px;padding-top:30px;border-top:1px solid var(--line)}.quiz-section h2{color:var(--green-deep);text-align:center;margin-bottom:20px}.quiz-card{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:25px;margin-bottom:15px}.quiz-card p{font-weight:600;margin:0 0 15px;font-size:15px}.options{display:grid;gap:10px}.option{padding:12px 15px;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:.2s;background:var(--paper)}.option:hover{border-color:var(--gold)}.option.correct{border-color:#287144;background:#e1f1e5;color:#287144;font-weight:600}.option.wrong{border-color:#a6423b;background:#fbe9e7;color:#a6423b}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="eyebrow">Интерактивный справочник</div>
+      <h1>Словарь теологических терминов</h1>
+      <p>Ключевые понятия тафсира и хадисоведения. Нажмите на карточку, чтобы перевернуть её и узнать значение.</p>
+    </div>
+
+    <div class="flashcard-area">
+      <div class="flashcard" id="flashcard">
+        <div class="flash-face flash-front">
+          <div class="arabic" id="card-arabic"></div>
+          <h2 id="card-term"></h2>
+          <span class="flash-hint">Нажмите, чтобы увидеть значение</span>
+        </div>
+        <div class="flash-face flash-back">
+          <div class="arabic" id="card-arabic-back"></div>
+          <h2 id="card-term-back"></h2>
+          <p id="card-definition"></p>
+          <span class="flash-hint">Нажмите, чтобы вернуться</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-outline" id="prev-btn">← Назад</button>
+      <span class="counter" id="counter">1 / 15</span>
+      <button class="btn btn-primary" id="next-btn">Далее →</button>
+    </div>
+
+    <div class="quiz-section">
+      <h2>Мини-тест: Проверь себя</h2>
+      <div id="quiz-container"></div>
+    </div>
+  </div>
+
+  <script>
+    const terms = [
+      { term: "Тафсир", arabic: "تفسير", def: "Наука о толковании Корана, объяснение смыслов аятов, причин их ниспослания и правовых норм." },
+      { term: "Тавиль", arabic: "تأويل", def: "Иносказательное толкование аята, когда буквальный смысл невозможен или неподходящ." },
+      { term: "Мухкам", arabic: "محكم", def: "Ясные аяты, смысл которых однозначен и не требует сложного толкования (основа религии)." },
+      { term: "Муташабих", arabic: "متشابه", def: "Аяты, смысл которых скрыт или непонятен людям (например, описание Рая или качеств Аллаха)." },
+      { term: "Асбаб ан-Нузуль", arabic: "أسباب النزول", def: "Причины ниспослания аятов — исторические события или вопросы, после которых были ниспосланы аяты." },
+      { term: "Насх", arabic: "نسخ", def: "Отмена одного шариатского решения другим, более поздним аятом или хадисом." },
+      { term: "Иснад", arabic: "إسناد", def: "Цепочка передатчиков хадиса (кто от кого передал)." },
+      { term: "Матн", arabic: "متن", def: "Сам текст хадиса, то, что осталось после цепочки передатчиков." },
+      { term: "Сахих", arabic: "صحيح", def: "Достоверный хадис, не имеющий недостатков в цепочке и тексте." },
+      { term: "Хасан", arabic: "حسن", def: "Хороший хадис, близкий к достоверному, но с небольшой слабостью в передатчике." },
+      { term: "Даиф", arabic: "ضعيف", def: "Слабый хадис, в цепочке которого есть проблемы (например, забывчивый или ненадежный передатчик)." },
+      { term: "Мауду", arabic: "موضوع", def: "Выдуманный хадис, который приписан Пророку (мир ему), но не имеет к нему отношения." },
+      { term: "Риджаль", arabic: "رجال", def: "Наука о передатчиках хадисов, оценка их надежности и биографий." },
+      { term: "Акыда", arabic: "عقيدة", def: "Вероубеждение, догматы ислама (вера в Аллаха, ангелов, книги, пророков, Судный день)." },
+      { term: "Усуль аль-Фикх", arabic: "أصول الفقه", def: "Методология выведения правовых решений из Корана и Сунны." }
+    ];
+
+    let currentIndex = 0;
+    let flipped = false;
+    const flashcard = document.getElementById('flashcard');
+
+    function updateCard() {
+      const t = terms[currentIndex];
+      document.getElementById('card-arabic').textContent = t.arabic;
+      document.getElementById('card-term').textContent = t.term;
+      document.getElementById('card-arabic-back').textContent = t.arabic;
+      document.getElementById('card-term-back').textContent = t.term;
+      document.getElementById('card-definition').textContent = t.def;
+      document.getElementById('counter').textContent = `${currentIndex + 1} / ${terms.length}`;
+      flipped = false;
+      flashcard.classList.remove('flipped');
+    }
+
+    flashcard.addEventListener('click', () => {
+      flipped = !flipped;
+      flashcard.classList.toggle('flipped', flipped);
+    });
+
+    document.getElementById('next-btn').addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % terms.length;
+      updateCard();
+    });
+
+    document.getElementById('prev-btn').addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + terms.length) % terms.length;
+      updateCard();
+    });
+
+    // Генерация теста (берем 5 случайных терминов)
+    function generateQuiz() {
+      const shuffled = [...terms].sort(() => 0.5 - Math.random()).slice(0, 5);
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+
+      shuffled.forEach((item, index) => {
+        const options = [item.def];
+        while (options.length < 4) {
+          const rand = terms[Math.floor(Math.random() * terms.length)].def;
+          if (!options.includes(rand)) options.push(rand);
+        }
+        options.sort(() => 0.5 - Math.random());
+
+        const card = document.createElement('div');
+        card.className = 'quiz-card';
+        card.innerHTML = `<p>${index + 1}. Что означает термин «${item.term}» (${item.arabic})?</p>`;
+        
+        const optContainer = document.createElement('div');
+        optContainer.className = 'options';
+        
+        options.forEach(opt => {
+          const optDiv = document.createElement('div');
+          optDiv.className = 'option';
+          optDiv.textContent = opt;
+          optDiv.addEventListener('click', () => {
+            if (opt === item.def) {
+              optDiv.classList.add('correct');
+            } else {
+              optDiv.classList.add('wrong');
+              // Показать правильный
+              Array.from(optContainer.children).forEach(c => {
+                if (c.textContent === item.def) c.classList.add('correct');
+              });
+            }
+          });
+          optContainer.appendChild(optDiv);
+        });
+
+        card.appendChild(optContainer);
+        container.appendChild(card);
+      });
+    }
+
+    updateCard();
+    generateQuiz();
+  </script>
+</body>
+</html>

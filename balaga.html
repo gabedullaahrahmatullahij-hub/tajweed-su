@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тренажёр по Балаге — Расширенный</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#174b3d;--green-deep:#10382f;--green-soft:#e6f0eb;--gold:#c9a227;--gold-light:#f2e8c5;--cream:#f8f6f0;--paper:#fffefa;--ink:#252a27;--muted:#758078;--line:#e7e7df;--shadow:0 12px 34px rgba(24,56,44,.07);font-family:Inter,Arial,sans-serif;color:var(--ink);background:var(--cream)}
+    *{box-sizing:border-box}body{margin:0;font-size:14px;line-height:1.6;background:var(--cream)}.container{max-width:900px;margin:0 auto;padding:40px 20px}.header{text-align:center;margin-bottom:30px}.header h1{color:var(--green-deep);font-size:32px;margin:10px 0}.header p{color:var(--muted);max-width:650px;margin:0 auto}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+    
+    .game-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:40px 30px;text-align:center;position:relative}
+    .progress-bar{width:100%;height:6px;background:#eae9e1;border-radius:10px;margin-bottom:30px;overflow:hidden}
+    .progress-fill{height:100%;background:var(--gold);width:0%;transition:width 0.3s ease}
+    
+    .ayah-display{font:500 38px Amiri,serif;color:var(--green-deep);direction:rtl;margin:20px 0;line-height:1.8;padding:0 20px}
+    .ayah-translation{font-size:15px;color:var(--muted);margin-bottom:25px;font-style:italic}
+    
+    .question{font-size:16px;font-weight:600;margin-bottom:20px;color:var(--ink)}
+    
+    .options-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:12px;margin-top:20px}
+    .option-btn{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:15px;font-size:15px;color:var(--green-deep);cursor:pointer;transition:.2s;text-align:center;font-weight:500}
+    .option-btn:hover:not(:disabled){border-color:var(--gold);transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.05)}
+    .option-btn:disabled{opacity:0.7;cursor:default;transform:none}
+    .option-btn.correct{border-color:#287144;background:#e1f1e5;color:#287144;font-weight:700}
+    .option-btn.wrong{border-color:#a6423b;background:#fbe9e7;color:#a6423b;font-weight:700}
+    
+    .feedback{margin-top:25px;font-size:16px;font-weight:600;min-height:24px;padding:15px;border-radius:10px}
+    .feedback.good{color:#287144;background:#e1f1e5}
+    .feedback.bad{color:#a6423b;background:#fbe9e7}
+    
+    .controls{display:flex;justify-content:center;gap:15px;margin-top:30px}.btn{border:0;border-radius:10px;padding:12px 25px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px;transition:.2s;text-decoration:none;cursor:pointer}.btn-primary{background:var(--gold);color:#253324}.btn-outline{background:transparent;color:var(--green);border:1px solid var(--line)}.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="eyebrow">Наука о смыслах</div>
+      <h1>Тренажёр по Балаге</h1>
+      <p>Определите художественный прием, использованный в аяте. Это поможет глубже понимать тафсиры и красоту Корана.</p>
+    </div>
+
+    <div class="game-card">
+      <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+      <div class="ayah-display" id="display-ayah"></div>
+      <div class="ayah-translation" id="display-translation"></div>
+      
+      <div class="question" id="question-text"></div>
+      
+      <div class="options-grid" id="options-container"></div>
+      
+      <div class="feedback" id="feedback"></div>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="next-btn" style="display:none;">Следующий аят →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const balagahQuestions = [
+      {
+        ayah: "وَجَاءَتْ سَكْرَةُ الْمَوْتِ بِالْحَقِّ",
+        trans: "«И пришла предсмертная агония с истиной»",
+        question: "Какой прием использован в слове «пришла» (جَاءَتْ) по отношению к агонии?",
+        options: ["Исти‘ара (метафора)", "Ташбих (сравнение)", "Киная (иносказание)", "Мубаляга (преувеличение)"],
+        correct: "Исти‘ара (метафора)",
+        explanation: "Агония представлена как живое существо, которое может «приходить». Это метафора."
+      },
+      {
+        ayah: "مَثَلُ الَّذِينَ يُنفِقُونَ أَمْوَالَهُمْ فِي سَبِيلِ اللَّهِ كَمَثَلِ حَبَّةٍ أَنبَتَتْ سَبْعَ سَنَابِلَ",
+        trans: "«Пример тех, кто расходует свое имущество на пути Аллаха, подобен зерну, из которого выросло семь колосьев»",
+        question: "Какой прием использован для сравнения расходования имущества с зерном?",
+        options: ["Ташбих (сравнение)", "Исти‘ара (метафора)", "Киная (иносказание)", "Джинас (омонимия)"],
+        correct: "Ташбих (сравнение)",
+        explanation: "Здесь есть явное сравнение (مَثَلُ ... كَمَثَلِ — «подобен»), поэтому это ташбих."
+      },
+      {
+        ayah: "وَلَا تَجْعَلْ يَدَكَ مَغْلُولَةً إِلَىٰ عُنُقِكَ وَلَا تَبْسُطْهَا كُلَّ الْبَسْطِ",
+        trans: "«И не привязывай свою руку к шее и не раскрывай её полностью»",
+        question: "Что означает «привязанная к шее рука» в этом аяте?",
+        options: ["Киная (иносказание) о скупости", "Исти‘ара (метафора) о щедрости", "Ташбих (сравнение) с животным", "Мубаляга (преувеличение)"],
+        correct: "Киная (иносказание) о скупости",
+        explanation: "Речь не идет о физической руке. Это иносказание, подразумевающее крайнюю скупость (не тратить вообще)."
+      },
+      {
+        ayah: "وَاعْتَصِمُوا بِحَبْلِ اللَّهِ جَمِيعًا وَلَا تَفَرَّقُوا",
+        trans: "«И держитесь все за вервь Аллаха и не разделяйтесь»",
+        question: "Что такое «вервь Аллаха» (حَبْلِ اللَّهِ) в этом аяте?",
+        options: ["Исти‘ара (метафора) о Коране/Исламе", "Ташбих (сравнение) с веревкой", "Киная (иносказание) о наказании", "Джинас (омонимия)"],
+        correct: "Исти‘ара (метафора) о Коране/Исламе",
+        explanation: "Верёвка здесь — метафора, означающая Коран или Ислам, за которые нужно держаться, чтобы не упасть."
+      },
+      {
+        ayah: "وَلَا تَقُولُوا لِمَن يُقْتَلُ فِي سَبِيلِ اللَّهِ أَمْوَاتٌ ۚ بَلْ أَحْيَاءٌ وَلَٰكِن لَّا تَشْعُرُونَ",
+        trans: "«Не говорите о тех, кто погиб на пути Аллаха, что они мертвы. Нет, они живы, но вы не чувствуете»",
+        question: "Какая фигура речи используется в противопоставлении «мертвы» и «живы»?",
+        options: ["Мутабака (антитеза)", "Ташбих (сравнение)", "Исти‘ара (метафора)", "Джинас (омонимия)"],
+        correct: "Мутабака (антитеза)",
+        explanation: "Мутабака — это объединение противоположностей в одном контексте (жизнь и смерть)."
+      },
+      {
+        ayah: "هُوَ الَّذِي أَنْزَلَ مِنَ السَّمَاءِ مَاءً ۖ لَّكُم مِّنْهُ شَرَابٌ وَمِنْهُ شَجَرٌ فِيهِ تُسِيمُونَ",
+        trans: "«Он — Тот, Кто ниспослал с неба воду. Она служит вам для питья, и из неё растут деревья, на которых вы пасёте скот»",
+        question: "В чем красота использования слова «вода» (مَاءً) в этом аяте с точки зрения Балаги?",
+        options: ["Использование в прямом смысле для бытовых нужд", "Метафора воды как жизни", "Омонимия (джинас)", "Преувеличение (мубаляга)"],
+        correct: "Использование в прямом смысле для бытовых нужд",
+        explanation: "Здесь нет сложных тропов, но красота в том, что Коран говорит о бытовых вещах (питье, скот) простым и ясным языком, что тоже является частью Балаги — соответствие речи ситуации (муктада аль-хааль)."
+      },
+      {
+        ayah: "يَا أَيُّهَا الَّذِينَ آمَنُوا لَا تَقْرَبُوا الصَّلَاةَ وَأَنتُمْ سُكَارَىٰ",
+        trans: "«О вы, которые уверовали! Не приближайтесь к молитве, будучи пьяными»",
+        question: "Почему сказано «не приближайтесь к молитве», а не «не молитесь»?",
+        options: ["Киная (иносказание), усиливающее запрет", "Ташбих (сравнение)", "Джинас (омонимия)", "Простая метафора"],
+        correct: "Киная (иносказание), усиливающее запрет",
+        explanation: "Запрет даже приближаться к молитве в таком состоянии подчеркивает строгость и важность молитвы. Это иносказание."
+      },
+      {
+        ayah: "وَاللَّهُ أَعْلَمُ بِأَعْدَائِكُمْ",
+        trans: "«Аллах лучше знает ваших врагов»",
+        question: "Какая фигура речи подчеркивает, что Аллах знает о врагах больше, чем люди?",
+        options: ["Исти‘ара (метафора) о неведении", "Мубаляга (преувеличение)", "Ташбих (сравнение)", "Джинас (омонимия)"],
+        correct: "Мубаляга (преувеличение)",
+        explanation: "Здесь используется форма преувеличения (أعلم — самый знающий), чтобы подчеркнуть абсолютное знание Аллаха."
+      },
+      {
+        ayah: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
+        trans: "«Воистину, за трудностью следует облегчение»",
+        question: "Какая фигура речи в повторении «трудность» и «облегчение»?",
+        options: ["Мутабака (антитеза)", "Исти‘ара (метафора)", "Ташбих (сравнение)", "Киная (иносказание)"],
+        correct: "Мутабака (антитеза)",
+        explanation: "Противопоставление трудности и облегчения — классическая антитеза."
+      },
+      {
+        ayah: "وَقِيلَ يَا أَرْضُ ابْلَعِي مَاءَكِ وَيَا سَمَاءُ أَقْلِعِي",
+        trans: "«И было сказано: “О земля, поглоти свою воду, а о небо, перестань лить”»",
+        question: "К кому обращаются в этом аяте и какой это прием?",
+        options: ["К неодушевленным предметам (олицетворение)", "К людям (ташбих)", "К ангелам (метафора)", "К пророкам (киная)"],
+        correct: "К неодушевленным предметам (олицетворение)",
+        explanation: "Земля и небо представлены как разумные существа, способные слышать приказ. Это олицетворение (часть исти‘ары)."
+      },
+      {
+        ayah: "وَلَا تَمْشِ فِي الْأَرْضِ مَرَحًا",
+        trans: "«И не ходи по земле с гордостью»",
+        question: "Почему «ходить» (تَمْشِ) здесь используется для описания поведения?",
+        options: ["Метонимия (перенос по смежности)", "Исти‘ара (метафора)", "Ташбих (сравнение)", "Джинас (омонимия)"],
+        correct: "Метонимия (перенос по смежности)",
+        explanation: "Ходьба — это внешнее проявление гордости. Здесь действие (ходьба) используется для обозначения внутреннего состояния (гордости)."
+      },
+      {
+        ayah: "فَلَمَّا رَأَى الْقَمَرَ بَازِغًا قَالَ هَٰذَا رَبِّي",
+        trans: "«Когда он увидел восходящую луну, то сказал: “Это мой Господь”»",
+        question: "Какой риторический прием в том, что пророк Ибрахим называет луну «Господом»?",
+        options: ["Истифхам (риторический вопрос/уловка)", "Ташбих (сравнение)", "Киная (иносказание)", "Мубаляга (преувеличение)"],
+        correct: "Истифхам (риторический вопрос/уловка)",
+        explanation: "Это не утверждение, а риторический прием в споре с народом, чтобы показать несостоятельность их веры."
+      },
+      {
+        ayah: "إِنَّ اللَّهَ لَا يَسْتَحْيِي أَن يَضْرِبَ مَثَلًا مَّا بَعُوضَةً فَمَا فَوْقَهَا",
+        trans: "«Воистину, Аллах не стесняется приводить в пример комара и то, что выше него»",
+        question: "Почему приведен в пример именно комар?",
+        options: ["Мубаляга (преувеличение) для подчеркивания ничтожности", "Ташбих (сравнение) с животным", "Киная (иносказание)", "Джинас (омонимия)"],
+        correct: "Мубаляга (преувеличение) для подчеркивания ничтожности",
+        explanation: "Комар — самое ничтожное создание. Приведение его в пример подчеркивает, что Аллах может приводить любые примеры, даже самые простые."
+      },
+      {
+        ayah: "وَالْعَصْرِ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ",
+        trans: "«Клянусь временем! Воистину, человек в убытке»",
+        question: "Зачем Аллах клянется временем (الْعَصْرِ)?",
+        options: ["Привлечение внимания (тавкид)", "Ташбих (сравнение)", "Джинас (омонимия)", "Киная (иносказание)"],
+        correct: "Привлечение внимания (тавкид)",
+        explanation: "Клятва в начале суры используется для привлечения внимания и подчеркивания важности последующего утверждения."
+      },
+      {
+        ayah: "وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ",
+        trans: "«Мы отправили тебя только как милость для миров»",
+        question: "Какой прием использован в ограничении «только как милость» (إِلَّا رَحْمَةً)?",
+        options: ["Хаср (ограничение)", "Ташбих (сравнение)", "Исти‘ара (метафора)", "Джинас (омонимия)"],
+        correct: "Хаср (ограничение)",
+        explanation: "Конструкция «только» (إِلَّا) ограничивает миссию Пророка исключительно милостью, исключая любые другие цели (например, наказание)."
+      }
+    ];
+
+    let currentIndex = 0;
+
+    const displayAyah = document.getElementById('display-ayah');
+    const displayTrans = document.getElementById('display-translation');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const feedback = document.getElementById('feedback');
+    const nextBtn = document.getElementById('next-btn');
+    const progressBar = document.getElementById('progress');
+
+    function shuffle(array) {
+      let currentIndex = array.length, randomIndex;
+      while (currentIndex != 0) {
+        randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+      }
+      return array;
+    }
+
+    function renderQuestion() {
+      const q = balagahQuestions[currentIndex];
+      displayAyah.textContent = q.ayah;
+      displayTrans.textContent = q.trans;
+      questionText.textContent = q.question;
+      
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+      nextBtn.style.display = 'none';
+
+      // Обновляем прогресс
+      progressBar.style.width = ((currentIndex) / balagahQuestions.length) * 100 + '%';
+
+      optionsContainer.innerHTML = '';
+      const shuffledOptions = shuffle([...q.options]);
+      
+      shuffledOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt, btn, q.correct);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected, btn, correct) {
+      document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+      if (selected === correct) {
+        btn.classList.add('correct');
+        feedback.textContent = "✅ Верно! " + balagahQuestions[currentIndex].explanation;
+        feedback.className = 'feedback good';
+      } else {
+        btn.classList.add('wrong');
+        feedback.textContent = "❌ Неверно. " + balagahQuestions[currentIndex].explanation;
+        feedback.className = 'feedback bad';
+        
+        document.querySelectorAll('.option-btn').forEach(b => {
+          if (b.textContent === correct) b.classList.add('correct');
+        });
+      }
+      
+      nextBtn.style.display = 'inline-flex';
+      
+      // Обновляем прогресс
+      progressBar.style.width = ((currentIndex + 1) / balagahQuestions.length) * 100 + '%';
+    }
+
+    nextBtn.addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % balagahQuestions.length;
+      renderQuestion();
+    });
+
+    // Инициализация
+    renderQuestion();
+  </script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Личный кабинет студента — Исламские науки</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#174b3d;--green-deep:#10382f;--green-soft:#e6f0eb;--gold:#c9a227;--gold-light:#f2e8c5;--cream:#f8f6f0;--paper:#fffefa;--ink:#252a27;--muted:#758078;--line:#e7e7df;--shadow:0 12px 34px rgba(24,56,44,.07);font-family:Inter,Arial,sans-serif;color:var(--ink);background:var(--cream)}
+    *{box-sizing:border-box}body{margin:0;font-size:14px;line-height:1.6;background:var(--cream);-webkit-font-smoothing:antialiased}
+    
+    .app-container{max-width:1100px;margin:0 auto;padding:50px 20px}
+    
+    .header{text-align:center;margin-bottom:50px;position:relative}
+    .header h1{color:var(--green-deep);font-size:42px;margin:0 0 10px;letter-spacing:-0.5px}
+    .header p{color:var(--muted);font-size:16px;max-width:600px;margin:0 auto 20px}
+    .arabic-title{font:700 32px Amiri,serif;color:var(--gold);margin-bottom:20px;direction:rtl}
+    
+    .dashboard-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));gap:20px}
+    
+    .card-link{text-decoration:none;color:inherit;display:block;transition:transform 0.2s, box-shadow 0.2s}
+    .card-link:hover{transform:translateY(-5px);box-shadow:0 15px 30px rgba(24,56,44,.1)}
+    
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:30px;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    
+    .card::before{content:'';position:absolute;top:0;left:0;width:100%;height:6px;background:var(--gold)}
+    
+    .card-icon{font-size:36px;margin-bottom:15px;display:inline-block}
+    .card h2{font-size:20px;color:var(--green-deep);margin:0 0 10px}
+    .card p{color:var(--muted);font-size:14px;margin:0 0 20px;flex-grow:1}
+    
+    .card-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--green);background:var(--green-soft);padding:5px 12px;border-radius:20px;align-self:flex-start}
+    .card-badge::after{content:'→';transition:transform 0.2s}
+    .card-link:hover .card-badge::after{transform:translateX(4px)}
+    
+    .cat-lang::before{background:#c9a227}
+    .cat-quran::before{background:#287c55}
+    .cat-aqeedah::before{background:#a6423b}
+    
+    .footer{text-align:center;margin-top:60px;color:var(--muted);font-size:12px;padding-top:20px;border-top:1px solid var(--line)}
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <div class="arabic-title">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <h1>Личный кабинет студента</h1>
+      <p>Интерактивные тренажеры для изучения арабского языка и исламских наук</p>
+    </div>
+
+    <div class="dashboard-grid">
+      
+      <!-- АЛФАВИТ (внешняя ссылка) -->
+      <a href="https://sokrat-bot.github.io/arabic28/arabic.html" target="_blank" class="card-link">
+        <div class="card cat-lang">
+          <span class="card-icon">🔤</span>
+          <h2>Арабский алфавит</h2>
+          <p>Изучение и закрепление всех 28 букв арабского языка с правильным произношением.</p>
+          <span class="card-badge">Начать</span>
+        </div>
+      </a>
+
+      <!-- САРФ (внешняя ссылка на 25 уроков) -->
+      <a href="http://72.56.26.66/sarf/" target="_blank" class="card-link">
+        <div class="card cat-lang">
+          <span class="card-icon">📖</span>
+          <h2>Сарф (Морфология)</h2>
+          <p>Наука о строении слова. Позволяет понимать, как из одного корня образуются десятки слов.</p>
+          <span class="card-badge">Перейти</span>
+        </div>
+      </a>
+
+      <!-- НАХВУ (внешняя ссылка) -->
+      <a href="http://72.56.26.66/nahw/" target="_blank" class="card-link">
+        <div class="card cat-lang">
+          <span class="card-icon">📐</span>
+          <h2>Нахву (Грамматика)</h2>
+          <p>Наука о падежах и окончаниях. Учит правильно связывать слова в предложения.</p>
+          <span class="card-badge">Перейти</span>
+        </div>
+      </a>
+
+      <!-- КОРНИ (английское название) -->
+      <a href="korni.html" class="card-link">
+        <div class="card cat-lang">
+          <span class="card-icon">🌳</span>
+          <h2>Арабские корни</h2>
+          <p>Тренажер-конструктор. Учит быстро находить 3-буквенный корень (джидр) любого слова.</p>
+          <span class="card-badge">Играть</span>
+        </div>
+      </a>
+
+      <!-- ТАДЖВИД (английское название) -->
+      <a href="tajweed.html" class="card-link">
+        <div class="card cat-quran">
+          <span class="card-icon">🕌</span>
+          <h2>Таджвид</h2>
+          <p>Правила чтения Корана. Мадд, Нун сакин, Мим сакин, Калькаля и другие правила.</p>
+          <span class="card-badge">Изучать</span>
+        </div>
+      </a>
+
+      <!-- БАЛАГА (английское название) -->
+      <a href="balaga.html" class="card-link">
+        <div class="card cat-quran">
+          <span class="card-icon">🎨</span>
+          <h2>Балага (Красноречие)</h2>
+          <p>Наука о смыслах. Учит находить метафоры, сравнения и антитезы в аятах Корана.</p>
+          <span class="card-badge">Практика</span>
+        </div>
+      </a>
+
+      <!-- СЛОВАРЬ ТЕРМИНОВ (английское название) -->
+      <a href="tafsir.html" class="card-link">
+        <div class="card cat-aqeedah">
+          <span class="card-icon">📚</span>
+          <h2>Словарь терминов</h2>
+          <p>Ключевые понятия тафсира и хадисоведения (Иснад, Матн, Сахих, Муташабих и др.).</p>
+          <span class="card-badge">Открыть</span>
+        </div>
+      </a>
+
+    </div>
+
+    <div class="footer">
+      Мизан &copy; 2026. Интерактивная платформа для студентов.
+    </div>
+  </div>
+</body>
+</html>
