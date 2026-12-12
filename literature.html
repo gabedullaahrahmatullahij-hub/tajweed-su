@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Арабская литература — Тренажер</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#174b3d;--green-deep:#10382f;--green-soft:#e6f0eb;--gold:#c9a227;--gold-light:#f2e8c5;--cream:#f8f6f0;--paper:#fffefa;--ink:#252a27;--muted:#758078;--line:#e7e7df;--shadow:0 12px 34px rgba(24,56,44,.07);font-family:Inter,Arial,sans-serif;color:var(--ink);background:var(--cream)}
+    *{box-sizing:border-box}body{margin:0;font-size:14px;line-height:1.6;background:var(--cream)}.container{max-width:900px;margin:0 auto;padding:40px 20px}.header{text-align:center;margin-bottom:30px}.header h1{color:var(--green-deep);font-size:32px;margin:10px 0}.header p{color:var(--muted);max-width:650px;margin:0 auto}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+    
+    .game-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:40px 30px;text-align:center;position:relative}
+    .ayah-display{font:500 36px Amiri,serif;color:var(--green-deep);direction:rtl;margin:20px 0;line-height:1.8;padding:0 20px}
+    .ayah-translation{font-size:15px;color:var(--muted);margin-bottom:25px;font-style:italic}
+    
+    .question{font-size:16px;font-weight:600;margin-bottom:20px;color:var(--ink)}
+    
+    .options-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:12px;margin-top:20px}
+    .option-btn{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:15px;font-size:15px;color:var(--green-deep);cursor:pointer;transition:.2s;text-align:center;font-weight:500}
+    .option-btn:hover:not(:disabled){border-color:var(--gold);transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.05)}
+    .option-btn:disabled{opacity:0.7;cursor:default;transform:none}
+    .option-btn.correct{border-color:#287144;background:#e1f1e5;color:#287144;font-weight:700}
+    .option-btn.wrong{border-color:#a6423b;background:#fbe9e7;color:#a6423b;font-weight:700}
+    
+    .feedback{margin-top:25px;font-size:16px;font-weight:600;min-height:24px;padding:15px;border-radius:10px}
+    .feedback.good{color:#287144;background:#e1f1e5}
+    .feedback.bad{color:#a6423b;background:#fbe9e7}
+    
+    .controls{display:flex;justify-content:center;gap:15px;margin-top:30px}.btn{border:0;border-radius:10px;padding:12px 25px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px;transition:.2s;text-decoration:none;cursor:pointer}.btn-primary{background:var(--gold);color:#253324}.btn-outline{background:transparent;color:var(--green);border:1px solid var(--line)}.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="eyebrow">Красноречие и поэзия</div>
+      <h1>Арабская литература</h1>
+      <p>Проверьте знания о великих поэтах и основах арабского стихосложения.</p>
+    </div>
+
+    <div class="game-card">
+      <div class="ayah-display" id="display-text"></div>
+      <div class="ayah-translation" id="display-translation"></div>
+      
+      <div class="question" id="question-text"></div>
+      
+      <div class="options-grid" id="options-container"></div>
+      
+      <div class="feedback" id="feedback"></div>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="next-btn" style="display:none;">Следующий вопрос →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        text: "الشِّعْرُ",
+        trans: "«Поэзия»",
+        question: "Что такое «Бейт» в арабской поэзии?",
+        options: ["Двустишие (стих)", "Одно слово", "Целая поэма", "Рифма"],
+        correct: "Двустишие (стих)",
+        explanation: "Бейт — это основная единица арабского стиха, состоящая из двух полустиший."
+      },
+      {
+        text: "الْقَافِيَةُ",
+        trans: "«Рифма»",
+        question: "Как называется наука о рифме и размере в арабской поэзии?",
+        options: ["Аруд", "Сарф", "Нахву", "Балага"],
+        correct: "Аруд",
+        explanation: "Наука 'Аруд' изучает метрику и ритм арабского стиха, позволяя определить его размер."
+      },
+      {
+        text: "امْرُؤُ الْقَيْسِ",
+        trans: "«Имруулькайс»",
+        question: "Кто считается одним из величайших арабских поэтов доисламского периода (Джахилии)?",
+        options: ["Имруулькайс", "Аль-Мутанабби", "Абу Нувас", "Аль-Маарри"],
+        correct: "Имруулькайс",
+        explanation: "Имруулькайс — автор знаменитой 'Муаллаки', одного из семи шедевров доисламской поэзии."
+      },
+      {
+        text: "الْمُتَنَبِّي",
+        trans: "«Аль-Мутанабби»",
+        question: "Кого называют «величайшим поэтом арабов» (Шаир аль-Араб)?",
+        options: ["Аль-Мутанабби", "Имруулькайс", "Абу Нувас", "Аль-Бухтури"],
+        correct: "Аль-Мутанабби",
+        explanation: "Аль-Мутанабби (915–965) считается вершиной арабской классической поэзии, его стихи до сих пор изучают."
+      },
+      {
+        text: "الْبَحْرُ",
+        trans: "«Метр (размер)»",
+        question: "Сколько основных поэтических размеров (бахров) в арабской поэзии?",
+        options: ["16", "10", "5", "20"],
+        correct: "16",
+        explanation: "Аль-Халиль ибн Ахмад аль-Фарахиди систематизировал 16 основных метров (бахров) арабской поэзии."
+      },
+      {
+        text: "الْمُعَلَّقَاتُ",
+        trans: "«Муаллаки»",
+        question: "Что такое «Муаллаки»?",
+        options: ["Семь лучших поэм доисламских поэтов", "Сборник хадисов", "Книга по грамматике", "Словарь"],
+        correct: "Семь лучших поэм доисламских поэтов",
+        explanation: "Муаллаки — это семь (или десять) знаменитых поэм, которые, по преданию, вешали на стенах Каабы."
+      }
+    ];
+
+    let currentIndex = 0;
+
+    const displayText = document.getElementById('display-text');
+    const displayTrans = document.getElementById('display-translation');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const feedback = document.getElementById('feedback');
+    const nextBtn = document.getElementById('next-btn');
+
+    function shuffle(array) {
+      let currentIndex = array.length, randomIndex;
+      while (currentIndex != 0) {
+        randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+        [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+      }
+      return array;
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      displayText.textContent = q.text;
+      displayTrans.textContent = q.trans;
+      questionText.textContent = q.question;
+      
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+      nextBtn.style.display = 'none';
+
+      optionsContainer.innerHTML = '';
+      const shuffledOptions = shuffle([...q.options]);
+      
+      shuffledOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt, btn, q.correct, q.explanation);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected, btn, correct, explanation) {
+      document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+      if (selected === correct) {
+        btn.classList.add('correct');
+        feedback.textContent = "✅ Верно! " + explanation;
+        feedback.className = 'feedback good';
+      } else {
+        btn.classList.add('wrong');
+        feedback.textContent = "❌ Неверно. " + explanation;
+        feedback.className = 'feedback bad';
+        
+        document.querySelectorAll('.option-btn').forEach(b => {
+          if (b.textContent === correct) b.classList.add('correct');
+        });
+      }
+      
+      nextBtn.style.display = 'inline-flex';
+    }
+
+    nextBtn.addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % questions.length;
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
