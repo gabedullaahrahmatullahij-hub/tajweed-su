@@ -13,33 +13,50 @@
     
     .app-container{max-width:1100px;margin:0 auto;padding:50px 20px}
     
-    .header{text-align:center;margin-bottom:50px;position:relative}
+    .header{text-align:center;margin-bottom:30px;position:relative}
     .header h1{color:var(--green-deep);font-size:42px;margin:0 0 10px;letter-spacing:-0.5px}
     .header p{color:var(--muted);font-size:16px;max-width:600px;margin:0 auto 20px}
     .arabic-title{font:700 32px Amiri,serif;color:var(--gold);margin-bottom:20px;direction:rtl}
+    
+    .progress-section{max-width:600px;margin:0 auto 30px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 20px;display:flex;align-items:center;gap:15px}
+    .progress-bar-bg{flex-grow:1;height:8px;background:#eae9e1;border-radius:10px;overflow:hidden}
+    .progress-bar-fill{height:100%;width:0%;background:var(--gold);transition:width 0.4s ease}
+    .progress-text{font-size:13px;font-weight:600;color:var(--green);white-space:nowrap}
+    
+    .search-bar{max-width:600px;margin:0 auto 30px;position:relative}
+    .search-bar input{width:100%;padding:15px 20px 15px 50px;border:2px solid var(--line);border-radius:15px;font-size:16px;outline:none;transition:0.3s;background:var(--paper);color:var(--ink)}
+    .search-bar input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,0.1)}
+    .search-bar::before{content:'🔍';position:absolute;left:20px;top:50%;transform:translateY(-50%);font-size:18px;opacity:0.5}
     
     .dashboard-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));gap:20px}
     
     .card-link{text-decoration:none;color:inherit;display:block;transition:transform 0.2s, box-shadow 0.2s}
     .card-link:hover{transform:translateY(-5px);box-shadow:0 15px 30px rgba(24,56,44,.1)}
     
-    .card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:30px;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:25px;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    .card.completed{background:#f0f8f3;border-color:#c8e6d0}
     
     .card::before{content:'';position:absolute;top:0;left:0;width:100%;height:6px;background:var(--gold)}
+    .card.completed::before{background:#287144}
     
     .card-icon{font-size:36px;margin-bottom:15px;display:inline-block}
     .card h2{font-size:20px;color:var(--green-deep);margin:0 0 10px}
     .card p{color:var(--muted);font-size:14px;margin:0 0 20px;flex-grow:1}
     
-    .card-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--green);background:var(--green-soft);padding:5px 12px;border-radius:20px;align-self:flex-start}
-    .card-badge::after{content:'→';transition:transform 0.2s}
-    .card-link:hover .card-badge::after{transform:translateX(4px)}
+    .card-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--green);background:var(--green-soft);padding:5px 12px;border-radius:20px;align-self:flex-start;margin-bottom:15px}
+    .card.completed .card-badge{background:#d4edda;color:#155724}
+    
+    .btn-complete{background:none;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;cursor:pointer;transition:0.2s;color:var(--muted);width:100%;margin-top:auto}
+    .btn-complete:hover{background:var(--cream);color:var(--green)}
+    .btn-complete.done{background:#287144;color:white;border-color:#287144}
     
     .cat-lang::before{background:#c9a227}
     .cat-quran::before{background:#287c55}
     .cat-aqeedah::before{background:#a6423b}
     
     .footer{text-align:center;margin-top:60px;color:var(--muted);font-size:12px;padding-top:20px;border-top:1px solid var(--line)}
+    
+    .no-results{grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);font-size:16px;display:none}
   </style>
 </head>
 <body>
@@ -50,136 +67,253 @@
       <p>Интерактивные тренажеры для изучения арабского языка и исламских наук</p>
     </div>
 
-    <div class="dashboard-grid">
+    <!-- Прогресс -->
+    <div class="progress-section">
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-bar"></div></div>
+      <span class="progress-text" id="progress-text">0 / 13</span>
+    </div>
+
+    <!-- Поиск -->
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Поиск тренажера (например: таджвид, акыда...)">
+    </div>
+
+    <div class="dashboard-grid" id="grid">
       
-      <!-- АЛФАВИТ (внешняя ссылка) -->
-      <a href="https://sokrat-bot.github.io/arabic28/arabic.html" target="_blank" class="card-link">
-        <div class="card cat-lang">
+      <!-- АЛФАВИТ -->
+      <div class="card cat-lang" data-name="алфавит арабский" data-id="alpha">
+        <a href="https://sokrat-bot.github.io/arabic28/arabic.html" target="_blank" style="text-decoration:none;color:inherit;flex-grow:1;display:flex;flex-direction:column;">
           <span class="card-icon">🔤</span>
           <h2>Арабский алфавит</h2>
-          <p>Изучение и закрепление всех 28 букв арабского языка с правильным произношением.</p>
+          <p>Изучение и закрепление всех 28 букв арабского языка.</p>
           <span class="card-badge">Начать</span>
-        </div>
-      </a>
+        </a>
+        <button class="btn-complete" data-id="alpha">Отметить как пройденное</button>
+      </div>
 
-      <!-- САРФ (внешняя ссылка на 25 уроков) -->
-      <a href="http://72.56.26.66/sarf/" target="_blank" class="card-link">
-        <div class="card cat-lang">
+      <!-- САРФ -->
+      <div class="card cat-lang" data-name="сарф морфология" data-id="sarf">
+        <a href="http://72.56.26.66/sarf/" target="_blank" style="text-decoration:none;color:inherit;flex-grow:1;display:flex;flex-direction:column;">
           <span class="card-icon">📖</span>
           <h2>Сарф (Морфология)</h2>
           <p>Наука о строении слова. Позволяет понимать, как из одного корня образуются десятки слов.</p>
           <span class="card-badge">Перейти</span>
-        </div>
-      </a>
+        </a>
+        <button class="btn-complete" data-id="sarf">Отметить как пройденное</button>
+      </div>
 
-      <!-- НАХВУ (внешняя ссылка) -->
-      <a href="http://72.56.26.66/nahw/" target="_blank" class="card-link">
-        <div class="card cat-lang">
+      <!-- НАХВУ -->
+      <div class="card cat-lang" data-name="нахву грамматика" data-id="nahw">
+        <a href="http://72.56.26.66/nahw/" target="_blank" style="text-decoration:none;color:inherit;flex-grow:1;display:flex;flex-direction:column;">
           <span class="card-icon">📐</span>
           <h2>Нахву (Грамматика)</h2>
           <p>Наука о падежах и окончаниях. Учит правильно связывать слова в предложения.</p>
           <span class="card-badge">Перейти</span>
-        </div>
-      </a>
+        </a>
+        <button class="btn-complete" data-id="nahw">Отметить как пройденное</button>
+      </div>
 
-      <!-- КОРНИ (английское название) -->
-      <a href="korni.html" class="card-link">
-        <div class="card cat-lang">
+      <!-- КОРНИ -->
+      <div class="card cat-lang" data-name="корни арабские" data-id="korni">
+        <a href="korni.html" style="text-decoration:none;color:inherit;flex-grow:1;display:flex;flex-direction:column;">
           <span class="card-icon">🌳</span>
           <h2>Арабские корни</h2>
           <p>Тренажер-конструктор. Учит быстро находить 3-буквенный корень (джидр) любого слова.</p>
           <span class="card-badge">Играть</span>
-        </div>
-      </a>
+        </a>
+        <button class="btn-complete" data-id="korni">Отметить как пройденное</button>
+      </div>
 
-      <!-- ТАДЖВИД (английское название) -->
-      <a href="tajweed.html" class="card-link">
-        <div class="card cat-quran">
+      <!-- ТАДЖВИД -->
+      <div class="card cat-quran" data-name="таджвид чтение корана" data-id="tajweed">
+        <a href="tajweed.html" style="text-decoration:none;color:inherit;flex-grow:1;display:flex;flex-direction:column;">
           <span class="card-icon">🕌</span>
           <h2>Таджвид</h2>
           <p>Правила чтения Корана. Мадд, Нун сакин, Мим сакин, Калькаля и другие правила.</p>
           <span class="card-badge">Изучать</span>
-        </div>
-      </a>
+        </a>
+        <button class="btn-complete" data-id="tajweed">Отметить как пройденное</button>
+      </div>
 
-      <!-- БАЛАГА (английское название) -->
-      <a href="balaga.html" class="card-link">
-        <div class="card cat-quran">
+      <!-- БАЛАГА -->
+      <div class="card cat-quran" data-name="балага красноречие" data-id="balaga">
+        <a href="balaga.html" style="text-decoration:none;color:inherit;flex-grow:1;display:flex;flex-direction:column;">
           <span class="card-icon">🎨</span>
           <h2>Балага (Красноречие)</h2>
           <p>Наука о смыслах. Учит находить метафоры, сравнения и антитезы в аятах Корана.</p>
           <span class="card-badge">Практика</span>
-        </div>
-      </a>
+        </a>
+        <button class="btn-complete" data-id="balaga">Отметить как пройденное</button>
+      </div>
 
-      <!-- СЛОВАРЬ ТЕРМИНОВ (английское название) -->
-      <a href="tafsir.html" class="card-link">
-        <div class="card cat-aqeedah">
+      <!-- СЛОВАРЬ ТЕРМИНОВ -->
+      <div class="card cat-aqeedah" data-name="словарь терминов тафсир" data-id="tafsir">
+        <a href="tafsir.html" style="text-decoration:none;color:inherit;flex-grow:1;display:flex;flex-direction:column;">
           <span class="card-icon">📚</span>
           <h2>Словарь терминов</h2>
           <p>Ключевые понятия тафсира и хадисоведения (Иснад, Матн, Сахих, Муташабих и др.).</p>
           <span class="card-badge">Открыть</span>
-        </div>
-      </a>
+        </a>
+        <button class="btn-complete" data-id="tafsir">Отметить как пройденное</button>
+      </div>
+
       <!-- ХАДИСОВЕДЕНИЕ -->
-      <a href="hadith.html" class="card-link">
-        <div class="card cat-aqeedah">
+      <div class="card cat-aqeedah" data-name="хадисоведение хадисы" data-id="hadith">
+        <a href="hadith.html" style="text-decoration:none;color:inherit;flex-grow:1;display:flex;flex-direction:column;">
           <span class="card-icon">📜</span>
           <h2>Хадисоведение</h2>
           <p>Наука о хадисах: их виды (сахих, хасан, даиф), структура (иснад и матн).</p>
           <span class="card-badge">Изучать</span>
-        </div>
-      </a>
+        </a>
+        <button class="btn-complete" data-id="hadith">Отметить как пройденное</button>
+      </div>
+
       <!-- АКЫДА -->
-      <a href="aqida.html" class="card-link">
-        <div class="card cat-aqeedah">
+      <div class="card cat-aqeedah" data-name="акыда вероубеждение" data-id="aqida">
+        <a href="aqida.html" style="text-decoration:none;color:inherit;flex-grow:1;display:flex;flex-direction:column;">
           <span class="card-icon">🕌</span>
           <h2>Акыда (Вероубеждение)</h2>
           <p>Основы веры: столпы Имана, имена Аллаха, различия между направлениями.</p>
           <span class="card-badge">Изучать</span>
-        </div>
-      </a>
+        </a>
+        <button class="btn-complete" data-id="aqida">Отметить как пройденное</button>
+      </div>
+
       <!-- УСУЛЬ АЛЬ-ФИКХ -->
-      <a href="usul.html" class="card-link">
-        <div class="card cat-aqeedah">
+      <div class="card cat-aqeedah" data-name="усуль фикх право" data-id="usul">
+        <a href="usul.html" style="text-decoration:none;color:inherit;flex-grow:1;display:flex;flex-direction:column;">
           <span class="card-icon">⚖️</span>
           <h2>Усуль аль-Фикх</h2>
           <p>Методология права: источники (Коран, Сунна, Иджма, Кыяс) и методы.</p>
           <span class="card-badge">Изучать</span>
-        </div>
-      </a>
+        </a>
+        <button class="btn-complete" data-id="usul">Отметить как пройденное</button>
+      </div>
+
       <!-- ТАФСИР (ПРАКТИКА) -->
-      <a href="tafsir-practice.html" class="card-link">
-        <div class="card cat-quran">
+      <div class="card cat-quran" data-name="тафсир практика толкование" data-id="tafsir-practice">
+        <a href="tafsir-practice.html" style="text-decoration:none;color:inherit;flex-grow:1;display:flex;flex-direction:column;">
           <span class="card-icon">📖</span>
           <h2>Тафсир (Практика)</h2>
           <p>Учимся понимать аяты: выбор правильного толкования смысла.</p>
           <span class="card-badge">Практика</span>
-        </div>
-      </a>
+        </a>
+        <button class="btn-complete" data-id="tafsir-practice">Отметить как пройденное</button>
+      </div>
+
       <!-- ИСТОРИЯ ИСЛАМА -->
-      <a href="history.html" class="card-link">
-        <div class="card cat-aqeedah">
+      <div class="card cat-aqeedah" data-name="история ислама" data-id="history">
+        <a href="history.html" style="text-decoration:none;color:inherit;flex-grow:1;display:flex;flex-direction:column;">
           <span class="card-icon">📜</span>
           <h2>История Ислама</h2>
           <p>Ключевые даты и события из жизни Пророка (мир ему) и ранней истории.</p>
           <span class="card-badge">Изучать</span>
-        </div>
-      </a>
-      <!-- АРАБСКАЯ ЛИТЕРАТУРА -->
-      <a href="literature.html" class="card-link">
-        <div class="card cat-lang">
+        </a>
+        <button class="btn-complete" data-id="history">Отметить как пройденное</button>
+      </div>
+
+      <!-- ЛИТЕРАТУРА -->
+      <div class="card cat-lang" data-name="литература поэзия" data-id="literature">
+        <a href="literature.html" style="text-decoration:none;color:inherit;flex-grow:1;display:flex;flex-direction:column;">
           <span class="card-icon">✒️</span>
           <h2>Арабская литература</h2>
           <p>Поэзия и красноречие: великие поэты, размеры (бахры) и Муаллаки.</p>
           <span class="card-badge">Изучать</span>
-        </div>
-      </a>
+        </a>
+        <button class="btn-complete" data-id="literature">Отметить как пройденное</button>
+      </div>
+
+      <div class="no-results" id="no-results">Ничего не найдено. Попробуйте другое слово.</div>
     </div>
 
     <div class="footer">
       Мизан &copy; 2026. Интерактивная платформа для студентов.
     </div>
   </div>
+
+  <script>
+    // --- 1. ЛОГИКА ПОИСКА ---
+    const searchInput = document.getElementById('search-input');
+    const cards = document.querySelectorAll('.card');
+    const noResults = document.getElementById('no-results');
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase().trim();
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const name = card.getAttribute('data-name').toLowerCase();
+        if (name.includes(query)) {
+          card.style.display = 'flex';
+          visibleCount++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      if (visibleCount === 0) {
+        noResults.style.display = 'block';
+      } else {
+        noResults.style.display = 'none';
+      }
+    });
+
+    // --- 2. ЛОГИКА ПРОГРЕССА ---
+    const totalCards = cards.length;
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const completeBtns = document.querySelectorAll('.btn-complete');
+
+    // Загружаем сохраненный прогресс из localStorage
+    let completedIds = JSON.parse(localStorage.getItem('tajweed_progress')) || [];
+
+    function updateProgressUI() {
+      // Обновляем полосу и текст
+      const percent = Math.round((completedIds.length / totalCards) * 100);
+      progressBar.style.width = percent + '%';
+      progressText.textContent = completedIds.length + ' / ' + totalCards;
+
+      // Обновляем кнопки и карточки
+      completeBtns.forEach(btn => {
+        const id = btn.getAttribute('data-id');
+        const card = btn.closest('.card');
+        
+        if (completedIds.includes(id)) {
+          btn.classList.add('done');
+          btn.textContent = '✓ Пройдено';
+          card.classList.add('completed');
+        } else {
+          btn.classList.remove('done');
+          btn.textContent = 'Отметить как пройденное';
+          card.classList.remove('completed');
+        }
+      });
+    }
+
+    // Обработчик клика по кнопке
+    completeBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault(); // Чтобы не срабатывала ссылка
+        const id = btn.getAttribute('data-id');
+
+        if (completedIds.includes(id)) {
+          // Если уже пройдено - убираем
+          completedIds = completedIds.filter(item => item !== id);
+        } else {
+          // Если нет - добавляем
+          completedIds.push(id);
+        }
+
+        // Сохраняем в localStorage
+        localStorage.setItem('tajweed_progress', JSON.stringify(completedIds));
+        
+        // Обновляем интерфейс
+        updateProgressUI();
+      });
+    });
+
+    // Инициализация при загрузке
+    updateProgressUI();
+  </script>
 </body>
 </html>
